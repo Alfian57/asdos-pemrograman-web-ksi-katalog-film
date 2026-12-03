@@ -15,7 +15,10 @@ return new class extends Migration
             $table->id();
             $table->string('judul');
             $table->string('deskripsi');
+            $table->unsignedBigInteger('studio_id');
             $table->timestamps();
+
+            $table->foreign('studio_id')->references('id')->on('studios');
         });
     }
 

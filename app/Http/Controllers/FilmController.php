@@ -10,7 +10,7 @@ class FilmController extends Controller
     public function index()
     {
         return view('films.index', [
-            'filmList' => Film::latest()->get(),
+            'filmList' => Film::with('studio', 'categories')->latest()->get(),
         ]);
     }
 

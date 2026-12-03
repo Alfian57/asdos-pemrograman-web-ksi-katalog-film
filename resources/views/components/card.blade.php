@@ -26,6 +26,14 @@
 
     <div aria-hidden="true" class="my-5 h-px bg-gradient-to-r from-red-200 via-slate-200 to-transparent"></div>
 
+    <p class="font-bold text-lg">{{ $film->studio->name }}</p>
+
+    <div class="flex gap-3">
+        @foreach ($film->categories as $category)
+            <p class="text-red-500">{{ $category->name }}</p>
+        @endforeach
+    </div>
+
     <p class="text-sm leading-7 text-slate-600">
         {{ $film->deskripsi }}
     </p>
