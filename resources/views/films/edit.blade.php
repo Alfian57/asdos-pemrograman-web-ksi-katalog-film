@@ -14,7 +14,7 @@
 
             <header class="mb-10 max-w-2xl">
                 <h1 class="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">Edit Film</h1>
-                <p class="mt-3 text-base leading-7 text-slate-600">Perbarui judul dan deskripsi film yang tersimpan di
+                <p class="mt-3 text-base leading-7 text-slate-600">Perbarui informasi, Studio, dan thumbnail film yang tersimpan di
                     koleksi KatalogFilm.</p>
                 <div aria-hidden="true" class="mt-6 h-1 w-16 rounded-full bg-gradient-to-r from-red-500 to-red-300">
                 </div>
@@ -63,10 +63,21 @@
                     </div>
                 @endif
 
-                <form action="{{ route('films.update', $film->id) }}" method="POST" class="space-y-6"
+                <form action="{{ route('films.update', $film->id) }}" method="POST" enctype="multipart/form-data" class="space-y-6"
                     aria-labelledby="edit-film-form-heading">
                     @csrf
                     @method('PUT')
+
+                    @if ($film->thumbnail)
+                        <div class="space-y-3">
+                            <img src="{{ Storage::disk('public')->url($film->thumbnail) }}" alt="Thumbnail {{ $film->judul }}"
+                                class="aspect-video w-full max-w-md rounded-xl border border-slate-200 object-cover">
+                            <a href="{{ route('films.thumbnail.download', $film) }}"
+                                class="inline-flex min-h-10 items-center rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">
+                                Unduh Thumbnail Saat Ini
+                            </a>
+                        </div>
+                    @endif
 
                     <div class="space-y-2">
                         <label for="judul" class="block text-sm font-medium text-slate-700">
@@ -97,6 +108,38 @@
                             singkat film.</p>
                         @error('deskripsi')
                             <p id="deskripsi-error" role="alert" class="text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="studio_id" class="block text-sm font-medium text-slate-700">
+                            Studio Film <span aria-hidden="true" class="text-red-600">*</span>
+                        </label>
+                        <select id="studio_id" name="studio_id" required
+                            aria-describedby="studio_id-help @error('studio_id') studio_id-error @enderror"
+                            @error('studio_id') aria-invalid="true" @enderror
+                            class="min-h-12 w-full rounded-lg border bg-white px-3.5 py-3 text-base text-slate-900 outline-none transition focus:ring-4 focus:ring-red-500/10 sm:text-sm {{ $errors->has('studio_id') ? 'border-red-500 focus:border-red-600' : 'border-slate-300 hover:border-slate-400 focus:border-red-500' }}">
+                            @foreach ($studioList as $studio)
+                                <option value="{{ $studio->id }}" @selected((string) old('studio_id', $film->studio_id) === (string) $studio->id)>
+                                    {{ $studio->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <p id="studio_id-help" class="text-xs text-slate-500">Pilih Studio yang memproduksi film.</p>
+                        @error('studio_id')
+                            <p id="studio_id-error" role="alert" class="text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="thumbnail" class="block text-sm font-medium text-slate-700">Ganti Thumbnail Film</label>
+                        <input type="file" id="thumbnail" name="thumbnail" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                            aria-describedby="thumbnail-help @error('thumbnail') thumbnail-error @enderror"
+                            @error('thumbnail') aria-invalid="true" @enderror
+                            class="min-h-12 w-full rounded-lg border bg-white px-3.5 py-3 text-sm text-slate-900 outline-none transition file:mr-4 file:rounded-md file:border-0 file:bg-red-50 file:px-3 file:py-2 file:text-sm file:font-medium file:text-red-700 focus:ring-4 focus:ring-red-500/10 {{ $errors->has('thumbnail') ? 'border-red-500 focus:border-red-600' : 'border-slate-300 hover:border-slate-400 focus:border-red-500' }}">
+                        <p id="thumbnail-help" class="text-xs text-slate-500">Opsional. JPG, PNG, atau WebP maksimal 2 MB. Kosongkan untuk mempertahankan thumbnail saat ini.</p>
+                        @error('thumbnail')
+                            <p id="thumbnail-error" role="alert" class="text-sm text-red-600">{{ $message }}</p>
                         @enderror
                     </div>
 

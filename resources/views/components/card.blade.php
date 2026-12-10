@@ -4,6 +4,11 @@
         class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-red-400/70 to-transparent opacity-60 transition-opacity duration-300 group-hover:opacity-100">
     </div>
 
+    @if ($film->thumbnail)
+        <img src="{{ Storage::disk('public')->url($film->thumbnail) }}" alt="Thumbnail {{ $film->judul }}"
+            class="mb-5 aspect-video w-full rounded-xl border border-slate-200 object-cover">
+    @endif
+
     <div class="flex items-center  gap-4">
         <div
             class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-red-100 bg-red-50 text-red-600 transition duration-300 group-hover:border-red-200 group-hover:bg-red-100">
@@ -19,8 +24,9 @@
         <a href="{{ route('films.edit', $film->id) }}" class="bg-amber-300 px-2 py-1 rounded-lg">Edit</a>
 
         <form action="{{ route('films.destroy', $film->id) }}" method="POST">
+            @csrf
             @method('DELETE')
-            <button type="submit" class="bg-red-300 px-2 py-1 rounded-lg">Hapus</a>
+            <button type="submit" class="bg-red-300 px-2 py-1 rounded-lg">Hapus</button>
         </form>
     </div>
 
@@ -37,4 +43,11 @@
     <p class="text-sm leading-7 text-slate-600">
         {{ $film->deskripsi }}
     </p>
+
+    @if ($film->thumbnail)
+        <a href="{{ route('films.thumbnail.download', $film) }}"
+            class="mt-auto inline-flex min-h-10 self-start items-center rounded-lg border border-red-200 bg-white px-3.5 py-2 text-sm font-medium text-red-700 transition hover:border-red-300 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">
+            Unduh Thumbnail
+        </a>
+    @endif
 </article>

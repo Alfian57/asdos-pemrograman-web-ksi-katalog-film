@@ -38,6 +38,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/films/create', [FilmController::class, 'create'])->name('films.create');
     Route::post('/films', [FilmController::class, 'store'])->name('films.store');
     Route::get('/films/{film}/edit', [FilmController::class, 'edit'])->name('films.edit');
+    Route::get('/films/{film}/thumbnail', [FilmController::class, 'downloadThumbnail'])->name('films.thumbnail.download');
     Route::put('/films/{film}', [FilmController::class, 'update'])->name('films.update');
     Route::delete('/films/{film}', [FilmController::class, 'destroy'])->name('films.destroy');
     Route::get('/films/{film}', [FilmController::class, 'show']);

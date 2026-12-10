@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('judul');
             $table->string('deskripsi');
+            $table->string('thumbnail')->nullable();
             $table->unsignedBigInteger('studio_id');
             $table->timestamps();
 

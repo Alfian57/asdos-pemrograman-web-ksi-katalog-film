@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['judul', 'deskripsi', 'studio_id'])]
+#[Fillable(['judul', 'deskripsi', 'studio_id', 'thumbnail'])]
 class Film extends Model
 {
     public function studio()

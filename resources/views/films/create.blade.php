@@ -14,7 +14,7 @@
 
             <header class="mb-10 max-w-2xl">
                 <h1 class="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">Tambah Film</h1>
-                <p class="mt-3 text-base leading-7 text-slate-600">Tambahkan judul dan deskripsi film baru ke dalam
+                <p class="mt-3 text-base leading-7 text-slate-600">Tambahkan informasi, Studio, dan thumbnail film baru ke dalam
                     koleksi KatalogFilm.</p>
                 <div aria-hidden="true" class="mt-6 h-1 w-16 rounded-full bg-gradient-to-r from-red-500 to-red-300">
                 </div>
@@ -53,7 +53,7 @@
                     </div>
                 @endif
 
-                <form action="{{ route('films.store') }}" method="POST" class="space-y-6"
+                <form action="{{ route('films.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6"
                     aria-labelledby="create-film-form-heading">
                     @csrf
 
@@ -86,6 +86,41 @@
                             atau tema utama film.</p>
                         @error('deskripsi')
                             <p id="deskripsi-error" role="alert" class="text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="studio_id" class="block text-sm font-medium text-slate-700">
+                            Studio Film <span aria-hidden="true" class="text-red-600">*</span>
+                        </label>
+                        <select id="studio_id" name="studio_id" required
+                            aria-describedby="studio_id-help @error('studio_id') studio_id-error @enderror"
+                            @error('studio_id') aria-invalid="true" @enderror
+                            class="min-h-12 w-full rounded-lg border bg-white px-3.5 py-3 text-base text-slate-900 outline-none transition focus:ring-4 focus:ring-red-500/10 sm:text-sm {{ $errors->has('studio_id') ? 'border-red-500 focus:border-red-600' : 'border-slate-300 hover:border-slate-400 focus:border-red-500' }}">
+                            <option value="" disabled @selected(old('studio_id') === null)>Pilih Studio</option>
+                            @foreach ($studioList as $studio)
+                                <option value="{{ $studio->id }}" @selected((string) old('studio_id') === (string) $studio->id)>
+                                    {{ $studio->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <p id="studio_id-help" class="text-xs text-slate-500">Pilih Studio yang memproduksi film.</p>
+                        @error('studio_id')
+                            <p id="studio_id-error" role="alert" class="text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="thumbnail" class="block text-sm font-medium text-slate-700">
+                            Thumbnail Film <span aria-hidden="true" class="text-red-600">*</span>
+                        </label>
+                        <input type="file" id="thumbnail" name="thumbnail" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required
+                            aria-describedby="thumbnail-help @error('thumbnail') thumbnail-error @enderror"
+                            @error('thumbnail') aria-invalid="true" @enderror
+                            class="min-h-12 w-full rounded-lg border bg-white px-3.5 py-3 text-sm text-slate-900 outline-none transition file:mr-4 file:rounded-md file:border-0 file:bg-red-50 file:px-3 file:py-2 file:text-sm file:font-medium file:text-red-700 focus:ring-4 focus:ring-red-500/10 {{ $errors->has('thumbnail') ? 'border-red-500 focus:border-red-600' : 'border-slate-300 hover:border-slate-400 focus:border-red-500' }}">
+                        <p id="thumbnail-help" class="text-xs text-slate-500">Format JPG, PNG, atau WebP. Ukuran maksimal 2 MB.</p>
+                        @error('thumbnail')
+                            <p id="thumbnail-error" role="alert" class="text-sm text-red-600">{{ $message }}</p>
                         @enderror
                     </div>
 
