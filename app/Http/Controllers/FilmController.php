@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Film;
 use App\Models\Studio;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -14,10 +16,45 @@ use Throwable;
 
 class FilmController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'studio_id' => ['nullable', 'integer', 'exists:studios,id'],
+            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
+        ]);
+
+        $search = trim($filters['q'] ?? '');
+        $studioId = $filters['studio_id'] ?? null;
+        $categoryId = $filters['category_id'] ?? null;
+
+        $filmQuery = Film::query()
+            ->with(['studio', 'categories'])
+            ->when($search !== '', function (Builder $query) use ($search): void {
+                $query->where(function (Builder $query) use ($search): void {
+                    $query->where('judul', 'like', '%'.$search.'%')
+                        ->orWhere('deskripsi', 'like', '%'.$search.'%');
+                });
+            })
+            ->when($studioId !== null, function (Builder $query) use ($studioId): void {
+                $query->where('studio_id', $studioId);
+            })
+            ->when($categoryId !== null, function (Builder $query) use ($categoryId): void {
+                $query->whereHas('categories', function (Builder $query) use ($categoryId): void {
+                    $query->whereKey($categoryId);
+                });
+            });
+
         return view('films.index', [
-            'filmList' => Film::with('studio', 'categories')->latest()->get(),
+            'filmList' => $filmQuery->latest()->paginate(9)->withQueryString(),
+            'studioList' => Studio::query()->orderBy('name')->get(),
+            'categoryList' => Category::query()->orderBy('name')->get(),
+            'filters' => [
+                'q' => $search,
+                'studio_id' => $studioId,
+                'category_id' => $categoryId,
+            ],
+            'hasFilters' => $search !== '' || $studioId !== null || $categoryId !== null,
         ]);
     }
 
