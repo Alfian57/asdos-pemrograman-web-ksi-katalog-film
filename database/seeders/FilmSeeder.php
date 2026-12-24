@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Category;
+use App\Models\Film;
 use App\Models\Studio;
 use Illuminate\Database\Seeder;
 
@@ -13,15 +14,6 @@ class FilmSeeder extends Seeder
      */
     public function run(): void
     {
-        $marvel = Studio::create([
-            'name' => 'Marvel',
-        ]);
-
-        $disney = Studio::create([
-            'name' => 'Disney',
-        ]);
-
-        /** @var array<int, array{judul: string, deskripsi: string}> $films */
         $marvelFilms = [
             ['judul' => 'Imperfect: Karier, Cinta & Timbangan', 'deskripsi' => 'Rara menghadapi tekanan soal penampilan saat mendapat kesempatan promosi di tempat kerjanya.'],
             ['judul' => 'Cek Toko Sebelah', 'deskripsi' => 'Erwin menghadapi pilihan karier dan tanggung jawab keluarga ketika ayahnya ingin menyerahkan toko kepada kakaknya.'],
@@ -76,26 +68,95 @@ class FilmSeeder extends Seeder
             ['judul' => 'Miracle in Cell No. 7', 'deskripsi' => 'Dodo, ayah dengan keterbatasan intelektual, dipenjara atas kejahatan yang tidak ia lakukan dan terpisah dari putrinya, Kartika.'],
             ['judul' => 'Habibie & Ainun', 'deskripsi' => 'Kisah hubungan B. J. Habibie dan Hasri Ainun, dari masa muda hingga perjalanan mereka membangun kehidupan bersama.'],
             ['judul' => '5 cm', 'deskripsi' => 'Lima sahabat melakukan pendakian Gunung Semeru setelah berpisah sementara untuk mengejar tujuan masing-masing.'],
+            ['judul' => 'Black Panther', 'deskripsi' => 'T’Challa kembali ke Wakanda untuk memimpin negaranya dan menghadapi penantang yang ingin mengubah masa depannya.'],
+            ['judul' => 'Kubo and the Two Strings', 'deskripsi' => 'Kubo melakukan perjalanan untuk menemukan baju zirah ayahnya dan menghadapi roh dari masa lalu keluarganya.'],
         ];
 
-        $categoryIDs = Category::pluck('id');
+        $filmEntries = array_merge($marvelFilms, $disneyFilms);
+        $studios = Studio::query()->get();
+        $categories = Category::query()->get();
+        $categoryIdsByName = $categories->keyBy('name')->map(fn (Category $category): int => (int) $category->getKey());
 
-        foreach ($marvelFilms as $film) {
-            $newFilm = $marvel->films()->updateOrCreate(
-                ['judul' => $film['judul']],
-                ['deskripsi' => $film['deskripsi']],
-            );
+        $filmGenresByTitle = [
+            'Imperfect: Karier, Cinta & Timbangan' => ['Drama', 'Comedy'],
+            'Cek Toko Sebelah' => ['Comedy', 'Drama'],
+            'Sang Pemimpi' => ['Drama', 'Adventure'],
+            'The Shawshank Redemption' => ['Drama'],
+            'The Godfather' => ['Drama'],
+            'The Dark Knight' => ['Action'],
+            'Pulp Fiction' => ['Drama'],
+            'Inception' => ['Science Fiction'],
+            'Interstellar' => ['Science Fiction', 'Adventure'],
+            'The Matrix' => ['Science Fiction', 'Action'],
+            'Parasite' => ['Drama'],
+            'Spirited Away' => ['Animation', 'Adventure'],
+            'Your Name.' => ['Animation', 'Drama'],
+            'Coco' => ['Animation', 'Adventure'],
+            'Toy Story' => ['Animation', 'Comedy'],
+            'The Lion King' => ['Animation', 'Adventure'],
+            'Finding Nemo' => ['Animation', 'Adventure'],
+            'Ratatouille' => ['Animation', 'Comedy'],
+            'WALL-E' => ['Animation', 'Science Fiction'],
+            'Up' => ['Animation', 'Adventure'],
+            'Inside Out' => ['Animation', 'Comedy'],
+            'Frozen' => ['Animation', 'Adventure'],
+            'Avengers: Endgame' => ['Action', 'Science Fiction'],
+            'Spider-Man: Into the Spider-Verse' => ['Animation', 'Action'],
+            'Jurassic Park' => ['Science Fiction', 'Adventure'],
+            'Jaws' => ['Horror', 'Adventure'],
+            'E.T. the Extra-Terrestrial' => ['Science Fiction', 'Adventure'],
+            'Back to the Future' => ['Science Fiction', 'Comedy'],
+            'Titanic' => ['Drama'],
+            'Gladiator' => ['Action', 'Drama'],
+            'The Lord of the Rings: The Fellowship of the Ring' => ['Adventure', 'Action'],
+            'Harry Potter and the Philosopher’s Stone' => ['Adventure'],
+            'The Truman Show' => ['Drama', 'Science Fiction'],
+            'Laskar Pelangi' => ['Drama'],
+            'Tanah Surga... Katanya' => ['Drama'],
+            'Ada Apa dengan Cinta?' => ['Drama', 'Comedy'],
+            'Petualangan Sherina' => ['Adventure', 'Comedy'],
+            'Pengabdi Setan' => ['Horror'],
+            'The Raid' => ['Action'],
+            'The Raid 2: Berandal' => ['Action'],
+            'Keluarga Cemara' => ['Drama'],
+            'Ngeri-Ngeri Sedap' => ['Comedy', 'Drama'],
+            'Mencuri Raden Saleh' => ['Action'],
+            'Gundala' => ['Action', 'Science Fiction'],
+            'Dilan 1990' => ['Drama'],
+            'Yowis Ben' => ['Comedy'],
+            'Dua Garis Biru' => ['Drama'],
+            'Miracle in Cell No. 7' => ['Drama'],
+            'Habibie & Ainun' => ['Drama'],
+            '5 cm' => ['Adventure', 'Drama'],
+            'Black Panther' => ['Action', 'Science Fiction'],
+            'Kubo and the Two Strings' => ['Animation', 'Adventure'],
+        ];
 
-            $newFilm->categories()->sync($categoryIDs->random(rand(1, 3))->all());
+        $filmEntriesByStudio = collect($filmEntries)
+            ->groupBy(fn (array $filmEntry, int $index): int => $index % $studios->count());
+        $seededFilms = collect();
+
+        foreach ($filmEntriesByStudio as $studioIndex => $studioFilmEntries) {
+            $studio = $studios->get((int) $studioIndex);
+
+            // Setiap batch memakai ulang satu studio agar tidak membuat master baru.
+            $createdFilms = Film::factory()
+                ->count($studioFilmEntries->count())
+                ->sequence(...$studioFilmEntries->values()->all())
+                ->for(Studio::factory())
+                ->recycle($studio)
+                ->tanpaThumbnail()
+                ->create();
+
+            $seededFilms = $seededFilms->concat($createdFilms);
         }
 
-        foreach ($disneyFilms as $film) {
-            $newFilm = $disney->films()->updateOrCreate(
-                ['judul' => $film['judul']],
-                ['deskripsi' => $film['deskripsi']],
-            );
+        foreach ($seededFilms as $film) {
+            $categoryIds = collect($filmGenresByTitle[$film->judul])
+                ->map(fn (string $categoryName): int => $categoryIdsByName->get($categoryName))
+                ->all();
 
-            $newFilm->categories()->sync($categoryIDs->random(rand(1, 3))->all());
+            $film->categories()->sync($categoryIds);
         }
     }
 }

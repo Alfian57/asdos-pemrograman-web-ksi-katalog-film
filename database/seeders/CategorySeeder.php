@@ -12,16 +12,17 @@ class CategorySeeder extends Seeder
      */
     public function run(): void
     {
-        Category::create([
-            'name' => 'Action',
-        ]);
-
-        Category::create([
-            'name' => 'Fiction',
-        ]);
-
-        Category::create([
-            'name' => 'Horror',
-        ]);
+        Category::factory()
+            ->count(7)
+            ->sequence(
+                ['name' => 'Action'],
+                ['name' => 'Adventure'],
+                ['name' => 'Animation'],
+                ['name' => 'Comedy'],
+                ['name' => 'Drama'],
+                ['name' => 'Horror'],
+                ['name' => 'Science Fiction'],
+            )
+            ->create();
     }
 }
